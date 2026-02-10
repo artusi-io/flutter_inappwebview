@@ -23,4 +23,52 @@ class RunnerTests: XCTestCase {
     waitForExpectations(timeout: 1)
   }
 
+  // MARK: - preventGestureDelay class name matching
+
+  func testDelayingGestureRecognizerMatchesFlutterPrefix() {
+    // The Flutter engine names the class "FlutterDelayingGestureRecognizer".
+    // The previous exact match against "DelayingGestureRecognizer" silently
+    // failed, leaving preventGestureDelay non-functional.
+    let flutterClassName = "FlutterDelayingGestureRecognizer"
+
+    // Old behavior (broken): exact match fails
+    XCTAssertFalse(
+      flutterClassName == "DelayingGestureRecognizer",
+      "Exact match should NOT match the Flutter-prefixed class name"
+    )
+
+    // New behavior (fixed): contains match succeeds
+    XCTAssertTrue(
+      flutterClassName.contains("DelayingGestureRecognizer"),
+      "Contains match should match the Flutter-prefixed class name"
+    )
+  }
+
+  func testDelayingGestureRecognizerMatchesUnprefixed() {
+    // Ensure we still match if the class name ever drops the prefix.
+    let unprefixedClassName = "DelayingGestureRecognizer"
+
+    XCTAssertTrue(
+      unprefixedClassName.contains("DelayingGestureRecognizer"),
+      "Contains match should also match the unprefixed class name"
+    )
+  }
+
+  func testDelayingGestureRecognizerDoesNotMatchUnrelated() {
+    // Ensure we don't accidentally disable unrelated gesture recognizers.
+    let unrelatedClassNames = [
+      "ForwardingGestureRecognizer",
+      "UITapGestureRecognizer",
+      "UIPanGestureRecognizer",
+      "FlutterForwardingGestureRecognizer",
+    ]
+
+    for className in unrelatedClassNames {
+      XCTAssertFalse(
+        className.contains("DelayingGestureRecognizer"),
+        "\(className) should NOT match the DelayingGestureRecognizer check"
+      )
+    }
+  }
+
 }

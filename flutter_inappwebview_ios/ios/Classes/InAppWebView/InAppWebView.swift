@@ -272,7 +272,7 @@ public class InAppWebView: WKWebView, UIScrollViewDelegate, WKUIDelegate,
         // https://github.com/pichillilorenzo/flutter_inappwebview/pull/1665
         if preventGestureDelay, let gestures = superview?.superview?.gestureRecognizers {
             for gesture in gestures {
-                if NSStringFromClass(type(of: gesture)) == "DelayingGestureRecognizer" {
+                if NSStringFromClass(type(of: gesture)).contains("DelayingGestureRecognizer") {
                     gesture.isEnabled = false
                 }
             }
